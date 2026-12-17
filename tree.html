@@ -200,6 +200,7 @@
       filter: drop-shadow(0 0 10px rgba(245, 200, 66, 0.8));
     }
 
+    /* 트리 전구 디자인 4종 */
     .tree-light-dot {
       position: absolute; width: 8px; height: 8px; border-radius: 50%;
       background: var(--gold-light);
@@ -211,42 +212,47 @@
     .tree-light-dot.red { background: #ff6b6b; box-shadow: 0 0 12px #ff6b6b; }
     .tree-light-dot.mint { background: #4ecdc4; box-shadow: 0 0 12px #4ecdc4; }
     .tree-light-dot.pink { background: #f472b6; box-shadow: 0 0 12px #f472b6; }
+    .tree-wrap.light-diamond .tree-light-dot {
+      border-radius: 2px; transform: rotate(45deg);
+      background: #e0f2fe; box-shadow: 0 0 12px #38bdf8;
+    }
+    .tree-wrap.light-diamond .tree-light-dot.red { background: #c4b5fd; box-shadow: 0 0 12px #a78bfa; }
+    .tree-wrap.light-gold .tree-light-dot,
+    .tree-wrap.light-gold .tree-light-dot.red,
+    .tree-wrap.light-gold .tree-light-dot.mint,
+    .tree-wrap.light-gold .tree-light-dot.pink {
+      width: 10px; height: 10px;
+      background: #fffbeb; box-shadow: 0 0 14px #fbbf24, 0 0 24px #f59e0b;
+    }
+    .tree-wrap.light-ring .tree-light-dot {
+      width: 10px; height: 10px; background: transparent;
+      border: 2px solid #fde047; box-shadow: 0 0 10px #fde047;
+    }
+    .tree-wrap.light-ring .tree-light-dot.red { border-color: #fb7185; box-shadow: 0 0 10px #fb7185; }
+    .tree-wrap.light-ring .tree-light-dot.mint { border-color: #2dd4bf; box-shadow: 0 0 10px #2dd4bf; }
     @keyframes twinkle { from { opacity: 0.25; transform: scale(0.75); } to { opacity: 1; transform: scale(1.35); } }
 
-    /* 트리 주변 아주 작은 산타 & 루돌프 뛰어다니기 */
-    .mini-runner {
+    /* 전신 산타 + 루돌프 썰매 SVG 미니 러너 */
+    .sleigh-runner {
       position: absolute;
-      font-size: 15px;
-      line-height: 1;
+      bottom: 18px;
+      width: 78px;
+      height: 28px;
       pointer-events: none;
       z-index: 4;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+      animation: sleighPass 11s linear infinite, sleighHop 0.55s ease-in-out infinite alternate;
     }
-    .mini-santa {
-      bottom: 24px;
-      animation: runRight 9s linear infinite, hop 0.45s ease-in-out infinite alternate;
+    @keyframes sleighPass {
+      0% { left: -88px; transform: scaleX(1); }
+      49% { left: calc(100% + 16px); transform: scaleX(1); }
+      50% { left: calc(100% + 16px); transform: scaleX(-1); }
+      99% { left: -88px; transform: scaleX(-1); }
+      100% { left: -88px; transform: scaleX(1); }
     }
-    .mini-rudolph {
-      bottom: 34px;
-      animation: runLeft 7.5s linear infinite, hop 0.38s ease-in-out infinite alternate;
-    }
-    @keyframes runRight {
-      0% { left: -24px; transform: scaleX(-1); }
-      49% { left: calc(100% + 10px); transform: scaleX(-1); }
-      50% { left: calc(100% + 10px); transform: scaleX(1); }
-      99% { left: -24px; transform: scaleX(1); }
-      100% { left: -24px; transform: scaleX(-1); }
-    }
-    @keyframes runLeft {
-      0% { right: -24px; transform: scaleX(1); }
-      49% { right: calc(100% + 10px); transform: scaleX(1); }
-      50% { right: calc(100% + 10px); transform: scaleX(-1); }
-      99% { right: -24px; transform: scaleX(-1); }
-      100% { right: -24px; transform: scaleX(1); }
-    }
-    @keyframes hop {
+    @keyframes sleighHop {
       from { margin-bottom: 0px; }
-      to { margin-bottom: 7px; }
+      to { margin-bottom: 6px; }
     }
 
     /* 숨겨진 탐색 스팟 (클릭 가능) */
@@ -370,6 +376,7 @@
     <header class="top-bar">
       <a class="brand-pill" href="./index.html">🎮 1번 아케이드로</a>
       <div class="top-actions">
+        <button class="icon-btn" id="btnResetGame" title="새 테마로 다시 꾸미기">🔄</button>
         <button class="icon-btn" id="btnMusic" title="사운드 켜기/끄기">🔇</button>
         <button class="icon-btn" id="btnOpenMaker" title="나만의 카드 링크 만들기">✉️</button>
       </div>
@@ -409,12 +416,7 @@
         <!-- 중앙 트리 -->
         <div class="tree-wrap" id="treeWrap">
           <div class="tree-aura"></div>
-          <svg class="tree-svg" viewBox="0 0 200 260">
-            <rect x="85" y="215" width="30" height="40" rx="4" fill="#6b4423" />
-            <polygon points="100,15 35,100 165,100" fill="#1b5e3a" />
-            <polygon points="100,65 22,160 178,160" fill="#164e30" />
-            <polygon points="100,115 10,220 190,220" fill="#114027" />
-          </svg>
+          <svg class="tree-svg" id="treeSvg" viewBox="0 0 200 260"></svg>
           <span class="tree-ornament" id="treeOrn0" style="top:-6px; left:91px;">⭐</span>
           <span class="tree-ornament" id="treeOrn1" style="top:82px; left:68px;">🔴</span>
           <span class="tree-ornament" id="treeOrn2" style="top:115px; left:128px;">🔔</span>
@@ -438,9 +440,37 @@
           <span class="tree-light-dot" style="top:190px; left:162px; animation-delay:1.0s;"></span>
         </div>
 
-        <!-- 아주 작은 미니 산타 & 루돌프 -->
-        <div class="mini-runner mini-santa" aria-hidden="true">🎅</div>
-        <div class="mini-runner mini-rudolph" aria-hidden="true">🦌</div>
+        <!-- 루돌프가 끄는 전신 산타 썰매 (아주 작게) -->
+        <svg class="sleigh-runner" viewBox="0 0 120 44" aria-hidden="true">
+          <!-- 썰매 본체 & 날 -->
+          <path d="M6 34 Q24 38 42 32" stroke="#f5c842" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M10 34 L12 28 M34 33 L32 27" stroke="#f5c842" stroke-width="2"/>
+          <path d="M8 22 Q12 30 34 29 L40 20 L26 20 L24 24 L12 22 Z" fill="#b91c1c" stroke="#f5c842" stroke-width="1"/>
+          <!-- 산타 전신 (모자, 얼굴, 수염, 빨간 몸통, 팔, 다리/장화) -->
+          <rect x="20" y="21" width="5" height="6" fill="#1e293b"/>
+          <rect x="19" y="26" width="6" height="3" rx="1" fill="#0f172a"/>
+          <rect x="18" y="13" width="10" height="10" rx="3" fill="#dc2626"/>
+          <rect x="18" y="19" width="10" height="2" fill="#111827"/>
+          <path d="M26 15 L34 17" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="35" cy="17" r="1.8" fill="#fed7aa"/>
+          <circle cx="23" cy="9.5" r="3.6" fill="#fed7aa"/>
+          <path d="M20 10.5 Q23 15.5 26 10.5 Z" fill="#ffffff"/>
+          <path d="M19 8 L23 2 L27 8 Z" fill="#dc2626"/>
+          <circle cx="23" cy="2" r="1.5" fill="#ffffff"/>
+          <!-- 고삐 -->
+          <line x1="35" y1="17" x2="88" y2="15" stroke="#fde047" stroke-width="1" stroke-dasharray="2,1"/>
+          <!-- 루돌프 (몸통, 다리 4개, 꼬리, 목, 머리, 뿔, 빨간 코) -->
+          <ellipse cx="78" cy="24" rx="10" ry="5.5" fill="#92400e"/>
+          <circle cx="67" cy="22" r="2" fill="#fef3c7"/>
+          <line x1="72" y1="28" x2="70" y2="37" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="76" y1="28" x2="77" y2="37" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="83" y1="28" x2="81" y2="37" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="86" y1="28" x2="89" y2="36" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M84 21 L89 14" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="92" cy="14" rx="5.5" ry="4" fill="#92400e"/>
+          <circle cx="98" cy="14" r="2.2" fill="#ef4444"/>
+          <path d="M89 10 L87 4 M87 6 L84 5 M91 10 L93 4 M93 6 L96 5" stroke="#fcd34d" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
 
         <!-- 숨겨진 핫스팟 7곳 -->
         <button class="hotspot" data-idx="0" style="top:54px; left:30px;" title="창문 밖 확인">✨</button>
@@ -480,6 +510,7 @@
         <button class="btn-secondary" id="btnFireworkMore">🎆 폭죽 터뜨리기</button>
         <button class="btn-secondary" id="btnBackTree">🎄 트리 다시 보기</button>
       </div>
+      <button class="btn-secondary" id="btnPlayAgainFromCard" style="margin-bottom:8px;">🔄 새 테마로 트리 다시 꾸미기</button>
       <button class="btn-primary" id="btnCreateOwnCard">✉️ 나도 이 카드 만들어서 카톡 공유하기</button>
     </main>
   </div>
@@ -533,15 +564,80 @@
         msg: params.get('msg') || DEFAULT_MSG
       };
 
-      const QUIZZES = [
-        { emoji: '⭐', title: '꼭대기 별 발견!', q: '산타클로스의 썰매를 이끄는 빨간 코 사슴의 이름은?', opts: ['루돌프', '도라에몽', '피카츄'], ans: 0 },
-        { emoji: '🔴', title: '황금빛 방울 발견!', q: '크리스마스 이브는 매년 몇 월 며칠일까요?', opts: ['12월 24일', '12월 31일', '1월 1일'], ans: 0 },
-        { emoji: '🔔', title: '행운의 종 발견!', q: '2026년 다음으로 맞이하는 새해는 몇 년일까요?', opts: ['2025년', '2027년', '2030년'], ans: 1 },
-        { emoji: '🍬', title: '달콤한 지팡이 사탕!', q: '겨울철 추운 날 마시면 몸이 사르르 녹는 대표 음료는?', opts: ['얼음물', '따뜻한 코코아', '탄산수'], ans: 1 },
-        { emoji: '🧦', title: '선물 양말 발견!', q: '크리스마스에 산타가 선물을 넣어두는 곳은?', opts: ['양말 속', '냉장고', '세탁기'], ans: 0 },
-        { emoji: '🎀', title: '황금 리본 발견!', q: '산타 할아버지가 선물 배달을 위해 타는 이동 수단은?', opts: ['눈썰매', '잠수함', '지하철'], ans: 0 },
-        { emoji: '❄️', title: '반짝 눈꽃 발견!', q: '겨울에 하늘에서 하얗게 내리는 결정은 무엇일까요?', opts: ['눈송이', '벚꽃잎', '낙엽'], ans: 0 }
+      const TREE_SHAPES = [
+        // 0: 클래식 3단 전나무
+        `<rect x="85" y="215" width="30" height="40" rx="4" fill="#6b4423"/><polygon points="100,15 35,100 165,100" fill="#1b5e3a"/><polygon points="100,65 22,160 178,160" fill="#164e30"/><polygon points="100,115 10,220 190,220" fill="#114027"/>`,
+        // 1: 눈 덮인 겨울왕국 블루 트리
+        `<rect x="86" y="215" width="28" height="40" rx="4" fill="#78350f"/><polygon points="100,12 42,95 158,95" fill="#1e40af" stroke="#e0f2fe" stroke-width="2"/><polygon points="100,60 28,155 172,155" fill="#1d4ed8" stroke="#e0f2fe" stroke-width="2"/><polygon points="100,110 14,220 186,220" fill="#1e3a8a" stroke="#e0f2fe" stroke-width="2"/>`,
+        // 2: 풍성한 4단 황금 소나무
+        `<rect x="86" y="218" width="28" height="38" rx="4" fill="#5c3a21"/><polygon points="100,12 52,72 148,72" fill="#15803d" stroke="#fde047" stroke-width="1.2"/><polygon points="100,48 38,118 162,118" fill="#166534" stroke="#fde047" stroke-width="1.2"/><polygon points="100,90 24,168 176,168" fill="#14532d" stroke="#fde047" stroke-width="1.2"/><polygon points="100,136 10,222 190,222" fill="#052e16" stroke="#fde047" stroke-width="1.2"/>`,
+        // 3: 로맨틱 퍼플 윈터 파티 트리
+        `<rect x="85" y="215" width="30" height="40" rx="4" fill="#701a75"/><polygon points="100,16 38,102 162,102" fill="#9d174d"/><polygon points="100,66 24,162 176,162" fill="#86198f"/><polygon points="100,116 12,220 188,220" fill="#581c87"/>`
       ];
+
+      const ORNAMENT_SETS = [
+        ['⭐', '🔴', '🔔', '🍬', '🧦', '🎀', '❄️'],
+        ['👑', '💎', '🪩', '🕯️', '🧸', '🎊', '✨'],
+        ['🌟', '🧁', '🍩', '🧤', '☃️', '🎄', '🍪'],
+        ['🌠', '🧧', '🏮', '🍊', '🍀', '🎈', '🎇']
+      ];
+
+      const LIGHT_THEMES = ['', 'light-diamond', 'light-gold', 'light-ring'];
+
+      const DEFAULT_ORN_POS = [
+        { top: '-6px', left: '91px' },
+        { top: '82px', left: '68px' },
+        { top: '115px', left: '128px' },
+        { top: '162px', left: '46px' },
+        { top: '172px', left: '138px' },
+        { top: '132px', left: '90px' },
+        { top: '64px', left: '112px' }
+      ];
+
+      const QUIZ_POOL = [
+        { q: '산타클로스의 썰매를 이끄는 빨간 코 사슴의 이름은?', opts: ['루돌프', '도라에몽', '피카츄'], ans: 0 },
+        { q: '크리스마스 이브는 매년 몇 월 며칠일까요?', opts: ['12월 24일', '12월 31일', '1월 1일'], ans: 0 },
+        { q: '2026년 다음으로 맞이하는 새해는 몇 년일까요?', opts: ['2025년', '2027년', '2030년'], ans: 1 },
+        { q: '겨울철 추운 날 마시면 몸이 녹는 달콤한 대표 음료는?', opts: ['얼음물', '따뜻한 코코아', '탄산수'], ans: 1 },
+        { q: '크리스마스에 산타가 선물을 넣어두는 곳은?', opts: ['양말 속', '냉장고', '세탁기'], ans: 0 },
+        { q: '산타 할아버지가 선물 배달을 위해 타는 이동 수단은?', opts: ['눈썰매', '잠수함', '지하철'], ans: 0 },
+        { q: '겨울에 하늘에서 하얗게 내리는 결정은 무엇일까요?', opts: ['눈송이', '벚꽃잎', '낙엽'], ans: 0 },
+        { q: '한국에서 새해 첫날 아침에 주로 먹는 전통 음식은?', opts: ['떡국', '팥빙수', '수박화채'], ans: 0 },
+        { q: '크리스마스 캐롤 "징글벨"에서 징글벨은 무엇을 뜻할까요?', opts: ['썰매에 달린 방울 소리', '자명종 소리', '천둥 소리'], ans: 0 },
+        { q: '눈사람을 만들 때 코로 가장 많이 꽂는 채소는?', opts: ['당근', '시금치', '양배추'], ans: 0 },
+        { q: '12월 31일 밤에서 1월 1일로 넘어갈 때 보신각에서 치는 것은?', opts: ['제야의 종', '기타 줄', '북'], ans: 0 },
+        { q: '산타클로스 옷의 대표적인 두 가지 색깔은?', opts: ['빨간색과 흰색', '파란색과 노란색', '검정색과 보라색'], ans: 0 },
+        { q: '연말에 한 해를 마무리하며 서로 주고받는 안부 인사는?', opts: ['메리 크리스마스 & 해피 뉴 이어', '해피 할로윈', '메리 추석'], ans: 0 },
+        { q: '크리스마스 트리로 가장 널리 쓰이는 나무 종류는?', opts: ['전나무·소나무(상록수)', '선인장', '대나무'], ans: 0 },
+        { q: '겨울철 붕어빵과 함께 가장 인기 있는 길거리 간식은?', opts: ['호빵·군고구마', '냉면', '아이스크림'], ans: 0 },
+        { q: '눈이 펑펑 오는 날 강아지가 가장 좋아하는 것은?', opts: ['눈밭 뛰어다니기', '목욕하기', '숙제하기'], ans: 0 },
+        { q: '새해 목표를 세울 때 가장 많이 다짐하는 것 중 하나는?', opts: ['건강 관리 & 운동', '늦잠 자기', '숙제 미루기'], ans: 0 },
+        { q: '크리스마스 트리의 맨 꼭대기에 주로 다는 장식은?', opts: ['반짝이는 별', '우산', '숟가락'], ans: 0 },
+        { q: '산타가 착한 어린이에게 주는 것은 선물, 그럼 나쁜 어린이에겐?', opts: ['석탄', '금괴', '다이아몬드'], ans: 0 },
+        { q: '추운 겨울밤 창밖을 보며 듣기 좋은 따뜻한 노래 장르는?', opts: ['크리스마스 캐롤', '사이렌 소리', '공사장 소리'], ans: 0 },
+        { q: '2027년 새해에 당신에게 가장 많이 찾아올 것은?', opts: ['건강과 행운 가득한 웃음', '감기', '지각'], ans: 0 }
+      ];
+
+      let roundQuizzes = [];
+      let currentThemeIdx = -1;
+      let currentOrnIdx = -1;
+      let currentLightIdx = -1;
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function pickDiff(len, prev) {
+        if (len <= 1) return 0;
+        let idx = Math.floor(Math.random() * len);
+        if (idx === prev) idx = (idx + 1) % len;
+        return idx;
+      }
 
       const FORTUNES = [
         { title: "🌟 황금빛 대박운 (행운 아이템: 따뜻한 코코아)", desc: "2027년엔 생각지도 못한 기분 좋은 소식이 연달아 찾아와요!" },
@@ -637,9 +733,58 @@
       }
       loop();
 
-      /* 트리 보물찾기 상태 */
+      /* 트리 보물찾기 상태 & 새 게임 초기화 */
       const found = new Set();
       const quizModal = document.getElementById('quizModal');
+      const treeWrap = document.getElementById('treeWrap');
+      const treeSvg = document.getElementById('treeSvg');
+
+      function initNewRound(notify = false) {
+        found.clear();
+        quizModal.classList.remove('open');
+
+        // 트리 모양, 오너먼트 세트, 불빛 디자인 매번 다르게 선택
+        currentThemeIdx = pickDiff(TREE_SHAPES.length, currentThemeIdx);
+        currentOrnIdx = pickDiff(ORNAMENT_SETS.length, currentOrnIdx);
+        currentLightIdx = pickDiff(LIGHT_THEMES.length, currentLightIdx);
+
+        treeSvg.innerHTML = TREE_SHAPES[currentThemeIdx];
+        treeWrap.className = 'tree-wrap ' + LIGHT_THEMES[currentLightIdx];
+
+        const ornSet = ORNAMENT_SETS[currentOrnIdx];
+        for (let i = 0; i < 7; i++) {
+          const slot = document.getElementById(`slot${i}`);
+          slot.textContent = ornSet[i];
+          slot.classList.remove('found');
+
+          const orn = document.getElementById(`treeOrn${i}`);
+          orn.textContent = ornSet[i];
+          orn.classList.remove('on', 'dragging');
+          orn.style.top = DEFAULT_ORN_POS[i].top;
+          orn.style.left = DEFAULT_ORN_POS[i].left;
+          orn.style.right = 'auto';
+          orn.style.marginLeft = '0';
+        }
+
+        document.querySelectorAll('.hotspot').forEach(btn => btn.classList.remove('solved'));
+
+        // 21개 풀에서 중복 없이 7개 퀴즈 추출 & 보기 셔플
+        const picked = shuffle(QUIZ_POOL).slice(0, 7);
+        roundQuizzes = picked.map((item, i) => {
+          const correctText = item.opts[item.ans];
+          const shuffledOpts = shuffle(item.opts);
+          return {
+            emoji: ornSet[i],
+            title: `${ornSet[i]} 숨은 장식 발견!`,
+            q: item.q,
+            opts: shuffledOpts,
+            ans: shuffledOpts.indexOf(correctText)
+          };
+        });
+
+        updateTreeProgress();
+        if (notify) showToast('🎄 새로운 트리 & 퀴즈가 준비되었어요!');
+      }
 
       document.querySelectorAll('.hotspot').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -651,7 +796,7 @@
       });
 
       function openQuiz(idx, spotBtn) {
-        const qz = QUIZZES[idx];
+        const qz = roundQuizzes[idx];
         document.getElementById('quizEmoji').textContent = qz.emoji;
         document.getElementById('quizTitle').textContent = qz.title;
         document.getElementById('quizQuestion').textContent = qz.q;
@@ -683,19 +828,19 @@
         const c = found.size;
         const btn = document.getElementById('btnOpenCard');
         if (c === 7) {
-          document.getElementById('treeWrap').classList.add('lit');
+          treeWrap.classList.add('lit');
           sound.clear();
           fwShow(5);
           btn.disabled = false;
           btn.textContent = '🎉 트리 완성! 비밀 편지 열어보기';
           showToast('✨ 오너먼트를 드래그해서 위치를 꾸며보세요!');
         } else {
+          btn.disabled = true;
           btn.textContent = `🔒 장식 7개를 모두 모으면 편지가 열립니다 (${c}/7)`;
         }
       }
 
       /* 트리 오너먼트 드래그 이동 */
-      const treeWrap = document.getElementById('treeWrap');
       let dragTarget = null, dragOffsetX = 0, dragOffsetY = 0;
 
       document.querySelectorAll('.tree-ornament').forEach(orn => {
@@ -748,8 +893,15 @@
       document.getElementById('btnOpenCard').addEventListener('click', () => showScreen('screenCard'));
       document.getElementById('btnSkipToCard').addEventListener('click', () => showScreen('screenCard'));
       document.getElementById('btnBackTree').addEventListener('click', () => showScreen('screenTree'));
+      document.getElementById('btnResetGame').addEventListener('click', () => initNewRound(true));
+      document.getElementById('btnPlayAgainFromCard').addEventListener('click', () => {
+        initNewRound(true);
+        showScreen('screenTree');
+      });
       document.getElementById('btnFireworkMore').addEventListener('click', () => fwShow(5));
       document.getElementById('letterCardTap').addEventListener('click', e => spawnFw(e.clientX, e.clientY, 1.25));
+
+      initNewRound(false);
 
       document.getElementById('btnMusic').addEventListener('click', e => {
         const on = sound.toggle();
