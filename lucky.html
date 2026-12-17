@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🧧 2027 럭키 스크래치 복권 &amp; 크리스마스 카드</title>
+  <meta name="description" content="선물 상자를 흔들어 열고 황금 스크래치 복권을 긁어 2027 새해 운세와 비밀 편지를 확인하세요!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kmforce71-art.github.io/card/lucky.html" />
+  <meta property="og:title" content="🧧 2027 황금 스크래치 복권 &amp; 연말 카드가 도착했어요!" />
+  <meta property="og:description" content="선물 상자를 열어 복권을 긁으면 2027 새해 대박 운세와 따뜻한 편지가 열립니다!" />
+  <meta property="og:image" content="https://kmforce71-art.github.io/card/og-image.jpg" />
+  <meta property="og:image:width" content="895" />
+  <meta property="og:image:height" content="1024" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://kmforce71-art.github.io/card/og-image.jpg" />
+  <meta name="theme-color" content="#070b16" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070b16;
+      --bg-navy: #0f172a;
+      --gold-light: #fff3b0;
+      --gold: #f5c842;
+      --gold-deep: #d49b1a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-gold: rgba(245, 200, 66, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #1b2848 0%, var(--bg-navy) 45%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    #bgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 25; }
+
+    .app-shell {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 460px; height: 100dvh;
+      margin: 0 auto; display: flex; flex-direction: column;
+      padding: env(safe-area-inset-top, 10px) 16px env(safe-area-inset-bottom, 14px);
+    }
+
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; flex-shrink: 0; }
+    .nav-pills { display: flex; gap: 6px; }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 10px; border-radius: 999px;
+      background: rgba(245, 200, 66, 0.12); border: 1px solid var(--border-gold);
+      font-size: 11.5px; font-weight: 700; color: var(--gold-light); text-decoration: none;
+    }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border-gold); background: rgba(15, 23, 42, 0.8);
+      color: var(--gold-light); font-size: 15px; display: grid; place-items: center; cursor: pointer;
+    }
+
+    .screen { display: none; flex: 1; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: flex; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .header-box { text-align: center; padding: 6px 0 12px; }
+    .hero-title { margin: 0; font-family: 'Playfair Display', 'Noto Sans KR', serif; font-size: 23px; color: var(--gold-light); }
+    .hero-sub { margin: 6px 0 0; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+
+    /* Step 1: 선물 상자 흔들기 */
+    .stage-card {
+      flex: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-radius: 22px; padding: 20px;
+      background: linear-gradient(155deg, rgba(22, 33, 62, 0.9), rgba(11, 17, 34, 0.95));
+      border: 1.5px solid var(--border-gold);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    .gift-btn {
+      width: 150px; height: 150px; border-radius: 28px;
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle, rgba(230, 57, 70, 0.35), rgba(127, 29, 29, 0.55));
+      font-size: 82px; display: grid; place-items: center;
+      cursor: pointer; transition: transform 0.12s ease;
+      box-shadow: 0 0 32px rgba(245, 200, 66, 0.25);
+      margin-bottom: 18px;
+    }
+    .gift-btn:active { transform: scale(0.93); }
+    .gift-btn.shaking { animation: giftShake 0.32s ease; }
+    @keyframes giftShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-11deg) scale(1.06); }
+      50% { transform: rotate(11deg) scale(1.08); }
+      75% { transform: rotate(-7deg) scale(1.04); }
+    }
+
+    .meter-wrap { width: 100%; max-width: 240px; margin-bottom: 10px; }
+    .meter-bg { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .meter-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #e5a918, #fff3b0);
+      transition: width 0.2s ease;
+    }
+
+    /* Step 2: 황금 스크래치 복권 */
+    .scratch-container {
+      position: relative;
+      width: 100%; max-width: 340px; height: 195px;
+      border-radius: 18px; overflow: hidden;
+      border: 2px solid var(--gold);
+      box-shadow: 0 8px 28px rgba(245, 200, 66, 0.25);
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      margin: 10px auto 14px;
+      touch-action: none;
+    }
+
+    .scratch-under {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; text-align: center;
+    }
+    .luck-grade { font-size: 22px; font-weight: 900; color: var(--gold-light); margin-bottom: 6px; }
+    .luck-msg { font-size: 13px; color: #e2e8f0; line-height: 1.5; margin-bottom: 8px; }
+    .luck-meta { font-size: 11.5px; color: var(--gold); font-weight: 700; }
+
+    #scratchCanvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      cursor: crosshair; touch-action: none;
+      transition: opacity 0.45s ease;
+    }
+    #scratchCanvas.revealed { opacity: 0; pointer-events: none; }
+
+    .footer-box { padding-top: 10px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .btn-primary {
+      width: 100%; padding: 13px 16px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, #f5c842 0%, #e5a918 100%);
+      color: #1a1200; font-family: inherit; font-size: 14.5px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 6px 20px rgba(245, 200, 66, 0.3);
+    }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .btn-secondary {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border-gold); background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-light); font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .skip-link {
+      background: none; border: none; color: var(--text-muted);
+      font-size: 12px; text-decoration: underline; cursor: pointer; align-self: center; font-family: inherit;
+    }
+
+    /* 최종 편지 화면 */
+    .letter-card {
+      border-radius: 22px; padding: 22px 20px;
+      background: linear-gradient(155deg, rgba(22, 33, 62, 0.94), rgba(11, 17, 34, 0.96));
+      border: 1.5px solid var(--gold); box-shadow: 0 0 35px rgba(245, 200, 66, 0.22);
+      margin-bottom: 12px;
+    }
+    .card-year-tag {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: rgba(245, 200, 66, 0.16); border: 1px solid var(--border-gold);
+      color: var(--gold); font-size: 11px; font-weight: 800; margin-bottom: 10px;
+    }
+    .card-headline { margin: 0 0 12px; font-family: 'Playfair Display', 'Noto Sans KR', serif; font-size: 22px; color: var(--gold-light); }
+    .card-to { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+    .card-message { font-size: 14.5px; line-height: 1.75; color: #e2e8f0; white-space: pre-wrap; margin: 0 0 14px; }
+    .card-from { text-align: right; font-size: 14px; font-weight: 800; color: var(--gold); }
+    .luck-summary-pill {
+      margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+      background: rgba(245, 200, 66, 0.12); border: 1px dashed var(--border-gold);
+      font-size: 12.5px; color: var(--gold-light); text-align: center; font-weight: 700;
+    }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 7, 15, 0.82);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 390px; background: #111933;
+      border: 1.5px solid var(--gold); border-radius: 20px; padding: 20px;
+      max-height: 90dvh; overflow-y: auto;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+    .form-input, .form-textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(7, 11, 22, 0.75);
+      color: #fff; font-family: inherit; font-size: 13.5px; user-select: text;
+    }
+    .form-textarea { min-height: 85px; resize: vertical; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: rgba(245, 200, 66, 0.95); color: #111; font-weight: 800; font-size: 13px;
+      padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 30;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="nav-pills">
+        <a class="brand-pill" href="./index.html">🎮 1번</a>
+        <a class="brand-pill" href="./tree.html">🎄 2번</a>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnResetLuck" title="새 복권 다시 뽑기">🔄</button>
+        <button class="icon-btn" id="btnMusic" title="사운드 켜기/끄기">🔇</button>
+        <button class="icon-btn" id="btnOpenMaker" title="나만의 카드 링크 만들기">✉️</button>
+      </div>
+    </header>
+
+    <!-- Step 1: 선물 상자 흔들기 -->
+    <main id="screenShake" class="screen active">
+      <section class="header-box">
+        <h1 class="hero-title">🎁 2027 럭키 복권</h1>
+        <p class="hero-sub">선물 상자를 <strong>5번 터치해서</strong> 흔들면<br/>2027 황금 스크래치 복권이 나옵니다!</p>
+      </section>
+
+      <section class="stage-card">
+        <button class="gift-btn" id="btnShakeGift" aria-label="선물 상자 흔들기">🎁</button>
+        <div class="meter-wrap">
+          <div class="meter-bg"><div class="meter-fill" id="shakeMeter"></div></div>
+        </div>
+        <div style="font-size:13.5px; font-weight:800; color:var(--gold-light);" id="shakeCountText">0 / 5 번 흔들기</div>
+      </section>
+
+      <footer class="footer-box">
+        <button class="skip-link" id="btnSkip1">게임 없이 바로 편지 보기</button>
+      </footer>
+    </main>
+
+    <!-- Step 2: 황금 스크래치 복권 긁기 -->
+    <main id="screenScratch" class="screen">
+      <section class="header-box">
+        <h1 class="hero-title">🪙 황금 복권 긁기</h1>
+        <p class="hero-sub">손가락이나 마우스로 금박 부분을 <strong>쓱쓱 긁어보세요!</strong></p>
+      </section>
+
+      <section class="stage-card">
+        <div class="scratch-container" id="scratchBox">
+          <div class="scratch-under">
+            <div class="luck-grade" id="luckGrade">🌟 특급 대박운</div>
+            <div class="luck-msg" id="luckMsg">2027년엔 모든 일이 술술 풀려요!</div>
+            <div class="luck-meta" id="luckMeta">행운 숫자: 7 · 아이템: 따뜻한 코코아</div>
+          </div>
+          <canvas id="scratchCanvas"></canvas>
+        </div>
+
+        <div style="font-size:12.5px; color:#cbd5e1; margin-bottom:10px;" id="scratchProgressText">긁은 비율: 0% (45% 이상 긁으면 자동 오픈)</div>
+        <button class="btn-secondary" id="btnQuickReveal" style="max-width:220px;">✨ 한 번에 다 긁기</button>
+      </section>
+
+      <footer class="footer-box">
+        <button class="btn-primary" id="btnOpenCard" disabled>🔒 복권을 긁으면 비밀 편지가 열립니다</button>
+        <button class="skip-link" id="btnSkip2">게임 없이 바로 편지 보기</button>
+      </footer>
+    </main>
+
+    <!-- Step 3: 최종 편지 화면 -->
+    <main id="screenCard" class="screen">
+      <article class="letter-card" id="letterCardTap">
+        <div class="card-year-tag">2026 XMAS &amp; 2027 NEW YEAR</div>
+        <h2 class="card-headline">행운 가득한 연말과<br/>빛나는 2027년을 응원해요 ✨</h2>
+        <div class="card-to" id="cardToText">To. 소중한 당신</div>
+        <p class="card-message" id="cardMessageText"></p>
+        <div class="card-from" id="cardFromText">From. 마음을 담아</div>
+        <div class="luck-summary-pill" id="luckSummaryPill">🧧 오늘 뽑은 2027 운세: 특급 대박운</div>
+      </article>
+
+      <div class="card-actions">
+        <button class="btn-secondary" id="btnFireworkMore">🎆 폭죽 터뜨리기</button>
+        <button class="btn-secondary" id="btnPlayAgain">🔄 복권 다시 뽑기</button>
+      </div>
+      <button class="btn-primary" id="btnCreateOwnCard">✉️ 나도 이 카드 만들어서 카톡 공유하기</button>
+    </main>
+  </div>
+
+  <!-- 나만의 카드 링크 생성 모달 -->
+  <div class="modal-backdrop" id="makerModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:16px; color:var(--gold-light);">✉️ 나만의 럭키 카드 링크 만들기</h3>
+        <button class="icon-btn" id="btnCloseMaker" style="width:30px; height:30px;">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputTo">받는 사람 이름</label>
+        <input class="form-input" id="inputTo" type="text" placeholder="예: 민수" maxlength="25" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputFrom">보내는 사람 이름</label>
+        <input class="form-input" id="inputFrom" type="text" placeholder="예: 지훈" maxlength="25" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputMsg">전하고 싶은 편지</label>
+        <textarea class="form-textarea" id="inputMsg" maxlength="300"></textarea>
+      </div>
+      <button class="btn-primary" id="btnCopyShareLink">🔗 카톡 공유용 링크 생성 &amp; 복사</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">알림</div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const DEFAULT_MSG =
+        "올 한 해도 정말 고생 많으셨어요!\n반짝이는 크리스마스의 따뜻함과 함께\n다가오는 2027년에는 방금 뽑은 행운처럼\n기분 좋은 일들이 가득하시길 진심으로 응원합니다!";
+
+      const params = new URLSearchParams(window.location.search);
+      const cardData = {
+        to: params.get('to') || '소중한 당신',
+        from: params.get('from') || '마음을 담아',
+        msg: params.get('msg') || DEFAULT_MSG
+      };
+
+      const LUCK_POOL = [
+        { grade: '👑 1등 황금 대박운', msg: '2027년엔 생각지도 못한 행운과 재물이 연달아 찾아와요!', meta: '행운 숫자: 7 · 아이템: 황금 열쇠' },
+        { grade: '🌟 특급 슈퍼 성장운', msg: '그동안 쌓아온 노력이 빛을 발해 목표를 멋지게 달성합니다!', meta: '행운 숫자: 3 · 아이템: 새 다이어리' },
+        { grade: '🍀 무지개 귀인·인연운', msg: '좋은 사람들과의 만남이 큰 기쁨과 복을 가져다주는 한 해!', meta: '행운 숫자: 9 · 아이템: 따뜻한 코코아' },
+        { grade: '💎 탄탄대로 건강·재물운', msg: '몸도 마음도 지갑도 든든해지는 황금 같은 2027년이 됩니다!', meta: '행운 숫자: 2 · 아이템: 빨간 목도리' },
+        { grade: '🎉 서프라이즈 선물운', msg: '일상 속 작은 행운들이 매일 선물처럼 도착하는 기분 좋은 해!', meta: '행운 숫자: 5 · 아이템: 눈사람 키링' },
+        { grade: '🚀 초고속 직진 성공운', msg: '망설이던 일에 과감히 도전해도 술술 풀리는 최고의 타이밍!', meta: '행운 숫자: 1 · 아이템: 별 오너먼트' },
+        { grade: '🌈 웃음 가득 해피운', msg: '크고 작은 걱정들이 눈처럼 녹아내리고 웃을 일만 가득해요!', meta: '행운 숫자: 8 · 아이템: 핫팩' },
+        { grade: '✨ 반짝이는 아이디어운', msg: '번뜩이는 영감과 창의력으로 주변의 인정을 한 몸에 받아요!', meta: '행운 숫자: 4 · 아이템: 만년필' }
+      ];
+
+      /* 사운드 엔진 */
+      const sound = {
+        ctx: null, enabled: false, timer: null, idx: 0,
+        melody: [
+          [659.25, .25], [659.25, .25], [659.25, .5], [659.25, .25], [659.25, .25], [659.25, .5],
+          [659.25, .25], [783.99, .25], [523.25, .35], [587.33, .15], [659.25, .8]
+        ],
+        ensure() {
+          if (!this.ctx) {
+            const C = window.AudioContext || window.webkitAudioContext;
+            if (C) this.ctx = new C();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        },
+        toggle() {
+          this.ensure(); this.enabled = !this.enabled;
+          if (this.enabled) this.startBgm(); else clearTimeout(this.timer);
+          return this.enabled;
+        },
+        tone(f, d = 0.15, t = 'triangle', g = 0.08) {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const o = this.ctx.createOscillator(), gn = this.ctx.createGain();
+          o.type = t; o.frequency.setValueAtTime(f, now);
+          gn.gain.setValueAtTime(g, now); gn.gain.exponentialRampToValueAtTime(0.001, now + d);
+          o.connect(gn); gn.connect(this.ctx.destination);
+          o.start(now); o.stop(now + d);
+        },
+        startBgm() {
+          const step = () => {
+            if (!this.enabled) return;
+            const [f, d] = this.melody[this.idx++ % this.melody.length];
+            this.tone(f, d * 0.9, 'triangle', 0.04);
+            this.timer = setTimeout(step, d * 520);
+          };
+          step();
+        },
+        shake() { this.tone(360 + Math.random() * 140, 0.08, 'triangle', 0.09); },
+        clear() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.25, 'triangle', 0.1), i * 100)); }
+      };
+
+      /* 큰 눈송이 + 느린 대형 폭죽 */
+      const bgCanvas = document.getElementById('bgCanvas'), bgCtx = bgCanvas.getContext('2d');
+      const fxCanvas = document.getElementById('fxCanvas'), fxCtx = fxCanvas.getContext('2d');
+      let bgW = 0, bgH = 0;
+      const snow = [], fw = [], sw = [];
+      function resizeBg() { bgW = bgCanvas.width = fxCanvas.width = window.innerWidth; bgH = bgCanvas.height = fxCanvas.height = window.innerHeight; }
+      window.addEventListener('resize', resizeBg); resizeBg();
+      for (let i = 0; i < 60; i++) snow.push({ x: Math.random() * bgW, y: Math.random() * bgH, r: Math.random() * 4.4 + 1.6, vy: Math.random() * 0.9 + 0.4, vx: (Math.random() - 0.5) * 0.5, a: Math.random() * 0.6 + 0.25 });
+
+      function spawnFw(x, y, scale = 1.15) {
+        sound.tone(320 + Math.random() * 400, 0.35, 'sine', 0.08);
+        const pal = [['#fff8d6', '#f5c842', '#ff9f1c'], ['#ff6b6b', '#ffd166', '#fff'], ['#4ecdc4', '#a78bfa', '#f5c842']][Math.floor(Math.random() * 3)];
+        sw.push({ x, y, r: 4, maxR: 105 * scale, life: 1, c: pal[0] });
+        for (let i = 0; i < 75; i++) {
+          const ang = (Math.PI * 2 * i) / 75 + (Math.random() - 0.5) * 0.15;
+          const sp = (Math.random() * 3.8 + 2.0) * scale;
+          fw.push({ x, y, px: x, py: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, dec: Math.random() * 0.005 + 0.0055, c: pal[Math.floor(Math.random() * 3)], s: (Math.random() * 3 + 2.2) * scale });
+        }
+      }
+      function fwShow(n = 5) { for (let i = 0; i < n; i++) setTimeout(() => spawnFw(bgW * (0.15 + Math.random() * 0.7), bgH * (0.15 + Math.random() * 0.45)), i * 420); }
+
+      function loop() {
+        bgCtx.clearRect(0, 0, bgW, bgH); fxCtx.clearRect(0, 0, bgW, bgH);
+        for (const s of snow) {
+          s.x += s.vx; s.y += s.vy;
+          if (s.y > bgH) { s.y = -6; s.x = Math.random() * bgW; }
+          bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fillStyle = `rgba(255,255,255,${s.a})`; bgCtx.fill();
+        }
+        for (let i = sw.length - 1; i >= 0; i--) {
+          const o = sw[i]; o.r += (o.maxR - o.r) * 0.09; o.life -= 0.028;
+          if (o.life <= 0) { sw.splice(i, 1); continue; }
+          fxCtx.save(); fxCtx.globalAlpha = o.life * 0.65; fxCtx.strokeStyle = o.c; fxCtx.lineWidth = 2.5;
+          fxCtx.beginPath(); fxCtx.arc(o.x, o.y, o.r, 0, Math.PI * 2); fxCtx.stroke(); fxCtx.restore();
+        }
+        fxCtx.save(); fxCtx.globalCompositeOperation = 'lighter';
+        for (let i = fw.length - 1; i >= 0; i--) {
+          const p = fw[i]; p.px = p.x; p.py = p.y; p.x += p.vx; p.y += p.vy; p.vx *= 0.975; p.vy *= 0.975; p.vy += 0.045; p.life -= p.dec;
+          if (p.life <= 0) { fw.splice(i, 1); continue; }
+          fxCtx.globalAlpha = p.life; fxCtx.strokeStyle = p.c; fxCtx.lineWidth = p.s; fxCtx.lineCap = 'round';
+          fxCtx.beginPath(); fxCtx.moveTo(p.px, p.py); fxCtx.lineTo(p.x, p.y); fxCtx.stroke();
+        }
+        fxCtx.restore(); requestAnimationFrame(loop);
+      }
+      loop();
+
+      /* 화면 전환 & 카드 텍스트 */
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'screenScratch') initScratchCanvas();
+        if (id === 'screenCard') fwShow(5);
+      }
+
+      document.getElementById('cardToText').textContent = `To. ${cardData.to}`;
+      document.getElementById('cardMessageText').textContent = cardData.msg;
+      document.getElementById('cardFromText').textContent = `From. ${cardData.from}`;
+
+      /* Step 1: 선물 상자 흔들기 */
+      let shakeCount = 0;
+      let currentLuck = LUCK_POOL[0];
+      let usedLuck = new Set();
+      const btnShake = document.getElementById('btnShakeGift');
+
+      function pickNewLuck() {
+        let avail = LUCK_POOL.map((_, i) => i).filter(i => !usedLuck.has(i));
+        if (avail.length === 0) { usedLuck.clear(); avail = LUCK_POOL.map((_, i) => i); }
+        const pickIdx = avail[Math.floor(Math.random() * avail.length)];
+        usedLuck.add(pickIdx);
+        currentLuck = LUCK_POOL[pickIdx];
+        document.getElementById('luckGrade').textContent = currentLuck.grade;
+        document.getElementById('luckMsg').textContent = currentLuck.msg;
+        document.getElementById('luckMeta').textContent = currentLuck.meta;
+        document.getElementById('luckSummaryPill').textContent = `🧧 오늘 뽑은 2027 운세: ${currentLuck.grade}`;
+      }
+
+      function resetRound() {
+        shakeCount = 0;
+        isRevealed = false;
+        document.getElementById('shakeMeter').style.width = '0%';
+        document.getElementById('shakeCountText').textContent = '0 / 5 번 흔들기';
+        document.getElementById('btnOpenCard').disabled = true;
+        document.getElementById('btnOpenCard').textContent = '🔒 복권을 긁으면 비밀 편지가 열립니다';
+        document.getElementById('scratchProgressText').textContent = '긁은 비율: 0% (45% 이상 긁으면 자동 오픈)';
+        pickNewLuck();
+        showScreen('screenShake');
+      }
+
+      btnShake.addEventListener('click', () => {
+        sound.ensure();
+        sound.shake();
+        btnShake.classList.remove('shaking');
+        void btnShake.offsetWidth;
+        btnShake.classList.add('shaking');
+        shakeCount++;
+        document.getElementById('shakeMeter').style.width = `${Math.min(100, shakeCount * 20)}%`;
+        document.getElementById('shakeCountText').textContent = `${shakeCount} / 5 번 흔들기`;
+        if (shakeCount >= 5) {
+          sound.clear();
+          setTimeout(() => showScreen('screenScratch'), 260);
+        }
+      });
+
+      /* Step 2: 황금 스크래치 복권 캔버스 */
+      const scratchCanvas = document.getElementById('scratchCanvas');
+      const sCtx = scratchCanvas.getContext('2d', { willReadFrequently: true });
+      const scratchBox = document.getElementById('scratchBox');
+      let isDrawing = false;
+      let isRevealed = false;
+
+      function initScratchCanvas() {
+        const rect = scratchBox.getBoundingClientRect();
+        const w = scratchCanvas.width = Math.max(260, Math.floor(rect.width));
+        const h = scratchCanvas.height = Math.max(160, Math.floor(rect.height));
+        scratchCanvas.classList.remove('revealed');
+        isRevealed = false;
+
+        sCtx.globalCompositeOperation = 'source-over';
+        const grad = sCtx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#d49b1a');
+        grad.addColorStop(0.5, '#f5c842');
+        grad.addColorStop(1, '#c98a10');
+        sCtx.fillStyle = grad;
+        sCtx.fillRect(0, 0, w, h);
+
+        sCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        for (let i = 0; i < 24; i++) {
+          sCtx.beginPath();
+          sCtx.arc(Math.random() * w, Math.random() * h, Math.random() * 3 + 1, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+        sCtx.fillStyle = '#3b2400';
+        sCtx.font = 'bold 17px "Noto Sans KR", sans-serif';
+        sCtx.textAlign = 'center';
+        sCtx.textBaseline = 'middle';
+        sCtx.fillText('🪙 여기를 문질러서 긁어주세요!', w / 2, h / 2);
+      }
+
+      function scratchAt(clientX, clientY) {
+        if (isRevealed) return;
+        const rect = scratchCanvas.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * scratchCanvas.width;
+        const y = ((clientY - rect.top) / rect.height) * scratchCanvas.height;
+        sCtx.globalCompositeOperation = 'destination-out';
+        sCtx.beginPath();
+        sCtx.arc(x, y, 22, 0, Math.PI * 2);
+        sCtx.fill();
+        checkScratchPercent();
+      }
+
+      function checkScratchPercent() {
+        const data = sCtx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+        let transparent = 0;
+        const total = data.length / 4;
+        for (let i = 3; i < data.length; i += 16) {
+          if (data[i] < 128) transparent++;
+        }
+        const pct = Math.min(100, Math.round((transparent / (total / 4)) * 100));
+        document.getElementById('scratchProgressText').textContent = `긁은 비율: ${pct}% (45% 이상 긁으면 자동 오픈)`;
+        if (pct >= 45 && !isRevealed) revealFortune();
+      }
+
+      function revealFortune() {
+        if (isRevealed) return;
+        isRevealed = true;
+        scratchCanvas.classList.add('revealed');
+        sound.clear();
+        fwShow(4);
+        document.getElementById('scratchProgressText').textContent = '🎉 2027 새해 운세가 공개되었습니다!';
+        const btn = document.getElementById('btnOpenCard');
+        btn.disabled = false;
+        btn.textContent = '💌 비밀 편지 열어보기';
+      }
+
+      scratchCanvas.addEventListener('pointerdown', e => {
+        sound.ensure();
+        isDrawing = true;
+        scratchCanvas.setPointerCapture(e.pointerId);
+        scratchAt(e.clientX, e.clientY);
+      });
+      scratchCanvas.addEventListener('pointermove', e => {
+        if (isDrawing) scratchAt(e.clientX, e.clientY);
+      });
+      scratchCanvas.addEventListener('pointerup', () => { isDrawing = false; });
+      scratchCanvas.addEventListener('pointercancel', () => { isDrawing = false; });
+
+      document.getElementById('btnQuickReveal').addEventListener('click', () => {
+        sound.ensure();
+        revealFortune();
+      });
+
+      /* 버튼 이벤트 */
+      document.getElementById('btnOpenCard').addEventListener('click', () => showScreen('screenCard'));
+      document.getElementById('btnSkip1').addEventListener('click', () => showScreen('screenCard'));
+      document.getElementById('btnSkip2').addEventListener('click', () => showScreen('screenCard'));
+      document.getElementById('btnResetLuck').addEventListener('click', resetRound);
+      document.getElementById('btnPlayAgain').addEventListener('click', resetRound);
+      document.getElementById('btnFireworkMore').addEventListener('click', () => fwShow(5));
+      document.getElementById('letterCardTap').addEventListener('click', e => spawnFw(e.clientX, e.clientY, 1.25));
+
+      document.getElementById('btnMusic').addEventListener('click', e => {
+        const on = sound.toggle();
+        e.target.textContent = on ? '🔊' : '🔇';
+        showToast(on ? '🎶 캐롤 사운드 ON' : '🔇 사운드 OFF');
+      });
+
+      /* 링크 생성 모달 */
+      const makerModal = document.getElementById('makerModal');
+      function openMaker() {
+        document.getElementById('inputTo').value = cardData.to === '소중한 당신' ? '' : cardData.to;
+        document.getElementById('inputFrom').value = cardData.from === '마음을 담아' ? '' : cardData.from;
+        document.getElementById('inputMsg').value = cardData.msg;
+        makerModal.classList.add('open');
+      }
+      document.getElementById('btnOpenMaker').addEventListener('click', openMaker);
+      document.getElementById('btnCreateOwnCard').addEventListener('click', openMaker);
+      document.getElementById('btnCloseMaker').addEventListener('click', () => makerModal.classList.remove('open'));
+      document.getElementById('btnCopyShareLink').addEventListener('click', async () => {
+        const p = new URLSearchParams();
+        const t = document.getElementById('inputTo').value.trim();
+        const f = document.getElementById('inputFrom').value.trim();
+        const m = document.getElementById('inputMsg').value.trim();
+        if (t) p.set('to', t);
+        if (f) p.set('from', f);
+        if (m && m !== DEFAULT_MSG) p.set('msg', m);
+        const url = window.location.origin + window.location.pathname + (p.toString() ? `?${p}` : '');
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('🔗 공유 링크가 복사되었습니다!');
+        } catch {
+          showToast('링크 복사 권한을 확인해주세요.');
+        }
+      });
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      pickNewLuck();
+    })();
+  </script>
+</body>
+</html>
