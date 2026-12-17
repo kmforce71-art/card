@@ -106,16 +106,16 @@
       transform: scale(1.06);
     }
 
-    /* 인터랙티브 겨울 방 씬 */
+    /* 인터랙티브 크리스마스 붉은 방 씬 */
     .room-scene {
       position: relative;
       flex: 1;
       min-height: 360px;
       border-radius: 22px;
       border: 1.5px solid var(--border-gold);
-      background: linear-gradient(180deg, #0b132b 0%, #162244 65%, #231b18 65%, #181210 100%);
+      background: linear-gradient(180deg, #5c1018 0%, #8b1e24 65%, #3d1812 65%, #230c09 100%);
       overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     }
 
     /* 창문 */
@@ -565,21 +565,48 @@
       };
 
       const TREE_SHAPES = [
-        // 0: 클래식 3단 전나무
-        `<rect x="85" y="215" width="30" height="40" rx="4" fill="#6b4423"/><polygon points="100,15 35,100 165,100" fill="#1b5e3a"/><polygon points="100,65 22,160 178,160" fill="#164e30"/><polygon points="100,115 10,220 190,220" fill="#114027"/>`,
-        // 1: 눈 덮인 겨울왕국 블루 트리
-        `<rect x="86" y="215" width="28" height="40" rx="4" fill="#78350f"/><polygon points="100,12 42,95 158,95" fill="#1e40af" stroke="#e0f2fe" stroke-width="2"/><polygon points="100,60 28,155 172,155" fill="#1d4ed8" stroke="#e0f2fe" stroke-width="2"/><polygon points="100,110 14,220 186,220" fill="#1e3a8a" stroke="#e0f2fe" stroke-width="2"/>`,
-        // 2: 풍성한 4단 황금 소나무
-        `<rect x="86" y="218" width="28" height="38" rx="4" fill="#5c3a21"/><polygon points="100,12 52,72 148,72" fill="#15803d" stroke="#fde047" stroke-width="1.2"/><polygon points="100,48 38,118 162,118" fill="#166534" stroke="#fde047" stroke-width="1.2"/><polygon points="100,90 24,168 176,168" fill="#14532d" stroke="#fde047" stroke-width="1.2"/><polygon points="100,136 10,222 190,222" fill="#052e16" stroke="#fde047" stroke-width="1.2"/>`,
-        // 3: 로맨틱 퍼플 윈터 파티 트리
-        `<rect x="85" y="215" width="30" height="40" rx="4" fill="#701a75"/><polygon points="100,16 38,102 162,102" fill="#9d174d"/><polygon points="100,66 24,162 176,162" fill="#86198f"/><polygon points="100,116 12,220 188,220" fill="#581c87"/>`
+        // 0: 녹색 - 둥글둥글 구름형 3단 트리 (첨부 1·4번 스타일)
+        `<rect x="86" y="216" width="28" height="38" rx="5" fill="#6b4423"/>
+         <path d="M100 16 C75 45 50 75 42 96 Q68 104 100 96 Q132 104 158 96 C150 75 125 45 100 16 Z" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+         <path d="M100 62 C68 95 36 128 24 156 Q62 166 100 156 Q138 166 176 156 C164 128 132 95 100 62 Z" fill="#15803d" stroke="#14532d" stroke-width="2"/>
+         <path d="M100 112 C60 148 22 185 10 218 Q55 228 100 218 Q145 228 190 218 C178 185 140 148 100 112 Z" fill="#166534" stroke="#14532d" stroke-width="2"/>`,
+        // 1: 진한 파랑 - 가랜드 리본이 감긴 미니멀 삼각 트리 (첨부 4·5번 스타일)
+        `<rect x="87" y="218" width="26" height="38" rx="4" fill="#78350f"/>
+         <polygon points="100,14 14,220 186,220" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2"/>
+         <path d="M68 90 Q105 110 138 98" stroke="#fde047" stroke-width="4" fill="none" stroke-linecap="round"/>
+         <path d="M44 152 Q100 176 160 160" stroke="#fde047" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+         <circle cx="88" cy="65" r="4" fill="#e0f2fe"/><circle cx="116" cy="128" r="4.5" fill="#fde047"/><circle cx="72" cy="192" r="5" fill="#93c5fd"/>`,
+        // 2: 보라색 - 웨이브 프릴 3단 트리 (첨부 5번 하단 중앙 스타일)
+        `<rect x="85" y="216" width="30" height="38" rx="4" fill="#581c87"/>
+         <path d="M100 18 C72 52 54 78 48 96 Q74 108 100 96 Q126 108 152 96 C146 78 128 52 100 18 Z" fill="#9333ea" stroke="#e9d5ff" stroke-width="1.6"/>
+         <path d="M100 66 C65 102 40 134 32 156 Q66 170 100 156 Q134 170 168 156 C160 134 135 102 100 66 Z" fill="#7e22ce" stroke="#e9d5ff" stroke-width="1.6"/>
+         <path d="M100 116 C56 154 26 190 16 216 Q58 232 100 218 Q142 232 184 216 C174 190 144 154 100 116 Z" fill="#6b21a8" stroke="#e9d5ff" stroke-width="1.6"/>`,
+        // 3: 분홍색 - 파스텔 리본 트리 (첨부 4번 핑크 리본 트리 스타일)
+        `<rect x="86" y="216" width="28" height="38" rx="5" fill="#831843"/>
+         <polygon points="100,16 42,96 158,96" fill="#f472b6" stroke="#fbcfe8" stroke-width="2"/>
+         <polygon points="100,64 26,158 174,158" fill="#ec4899" stroke="#fbcfe8" stroke-width="2"/>
+         <polygon points="100,116 12,218 188,218" fill="#db2777" stroke="#fbcfe8" stroke-width="2"/>
+         <path d="M52 130 Q100 154 156 140" stroke="#fdf2f8" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+        // 4: 흰색 - 스노우 화이트 4단 트리 (겨울 눈꽃 트리)
+        `<rect x="86" y="218" width="28" height="38" rx="4" fill="#92400e"/>
+         <polygon points="100,14 54,74 146,74" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+         <polygon points="100,50 40,118 160,118" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+         <polygon points="100,90 26,168 174,168" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+         <polygon points="100,136 12,220 188,220" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>`,
+        // 5: 딥 에메랄드 녹색 - 4단 풍성한 전나무 (첨부 4번 우측 하단 스타일)
+        `<rect x="85" y="218" width="30" height="38" rx="4" fill="#5c3a21"/>
+         <polygon points="100,12 50,72 150,72" fill="#22c55e" stroke="#fde047" stroke-width="1.4"/>
+         <polygon points="100,48 36,118 164,118" fill="#16a34a" stroke="#fde047" stroke-width="1.4"/>
+         <polygon points="100,90 22,168 178,168" fill="#15803d" stroke="#fde047" stroke-width="1.4"/>
+         <polygon points="100,136 8,222 192,222" fill="#14532d" stroke="#fde047" stroke-width="1.4"/>`
       ];
 
       const ORNAMENT_SETS = [
         ['⭐', '🔴', '🔔', '🍬', '🧦', '🎀', '❄️'],
-        ['👑', '💎', '🪩', '🕯️', '🧸', '🎊', '✨'],
-        ['🌟', '🧁', '🍩', '🧤', '☃️', '🎄', '🍪'],
-        ['🌠', '🧧', '🏮', '🍊', '🍀', '🎈', '🎇']
+        ['🌟', '☃️', '🕯️', '🍪', '🛷', '🍒', '🎁'],
+        ['👑', '💎', '🪩', '🧸', '🎊', '🎈', '✨'],
+        ['🌠', '🧁', '🍩', '🧤', '🎄', '🎀', '🔮'],
+        ['⭐', '🧧', '🏮', '🍊', '🍀', '🎇', '🔔']
       ];
 
       const LIGHT_THEMES = ['', 'light-diamond', 'light-gold', 'light-ring'];
@@ -615,13 +642,39 @@
         { q: '크리스마스 트리의 맨 꼭대기에 주로 다는 장식은?', opts: ['반짝이는 별', '우산', '숟가락'], ans: 0 },
         { q: '산타가 착한 어린이에게 주는 것은 선물, 그럼 나쁜 어린이에겐?', opts: ['석탄', '금괴', '다이아몬드'], ans: 0 },
         { q: '추운 겨울밤 창밖을 보며 듣기 좋은 따뜻한 노래 장르는?', opts: ['크리스마스 캐롤', '사이렌 소리', '공사장 소리'], ans: 0 },
-        { q: '2027년 새해에 당신에게 가장 많이 찾아올 것은?', opts: ['건강과 행운 가득한 웃음', '감기', '지각'], ans: 0 }
+        { q: '2027년 새해에 당신에게 가장 많이 찾아올 것은?', opts: ['건강과 행운 가득한 웃음', '감기', '지각'], ans: 0 },
+        { q: '크리스마스 대표 디저트 중 사람 모양으로 구운 과자는?', opts: ['진저브레드 맨(생강빵)', '김치전', '송편'], ans: 0 },
+        { q: '하얀 눈이 내리는 풍경이 유리구슬 안에 들어있는 소품은?', opts: ['스노우볼', '모래시계', '나침반'], ans: 0 },
+        { q: '문 앞에 걸어두는 동그란 크리스마스 장식 이름은?', opts: ['리스(Wreath)', '훌라후프', '자동차 타이어'], ans: 0 },
+        { q: '산타클로스가 집 안으로 들어올 때 이용한다고 알려진 통로는?', opts: ['굴뚝', '하수구', '비상계단'], ans: 0 },
+        { q: '빨간 줄무늬가 들어간 지팡이 모양의 크리스마스 사탕은?', opts: ['캔디 케인', '솜사탕', '달고나'], ans: 0 },
+        { q: '겨울밤 손이 시릴 때 주머니에 쏙 넣는 따뜻한 물건은?', opts: ['손난로(핫팩)', '얼음팩', '부채'], ans: 0 },
+        { q: '산타클로스의 고향으로 가장 유명한 북유럽 나라는?', opts: ['핀란드(라플란드)', '브라질', '이집트'], ans: 0 },
+        { q: '눈이 내릴 때 하늘에서 떨어지는 얼음 결정 모양은 몇 각형일까요?', opts: ['육각형', '삼각형', '원형'], ans: 0 },
+        { q: '겨울잠을 자는 대표적인 동물은?', opts: ['곰과 고슴도치', '강아지', '참새'], ans: 0 },
+        { q: '새해 첫날 해돋이를 보며 비는 것은?', opts: ['새해 소원', '메뉴판', '영수증'], ans: 0 },
+        { q: '크리스마스 트리 아래에 예쁘게 포장해 놓는 것은?', opts: ['선물 상자', '우산꽂이', '쓰레기통'], ans: 0 },
+        { q: '12월의 탄생석 중 하나로 푸른빛을 띠는 보석은?', opts: ['터키석(터쿼이즈)', '소금', '분필'], ans: 0 },
+        { q: '루돌프의 코가 밤하늘에서 빛나는 색깔은?', opts: ['빨간색', '초록색', '투명색'], ans: 0 },
+        { q: '크리스마스 노래 "고요한 밤 거룩한 밤"의 원래 분위기는?', opts: ['잔잔하고 평화로운 분위기', '헤비메탈 락', '힙합 랩'], ans: 0 },
+        { q: '겨울 스포츠 중 발에 긴 판을 신고 눈 위를 내려오는 것은?', opts: ['스키·스노보드', '서핑', '배드민턴'], ans: 0 },
+        { q: '초록색 잎과 빨간 열매가 어우러진 크리스마스 식물은?', opts: ['호랑가시나무(홀리)', '선인장', '고구마 줄기'], ans: 0 },
+        { q: '새해가 되면 나이와 함께 새롭게 준비하는 문구류는?', opts: ['새 다이어리 & 달력', '작년 시험지', '다 쓴 지우개'], ans: 0 },
+        { q: '따뜻한 벽난로 앞에 걸어두면 포근함이 더해지는 것은?', opts: ['크리스마스 양말', '비옷', '수영복'], ans: 0 },
+        { q: '폭죽이 밤하늘에서 터질 때 가장 잘 어울리는 시간대는?', opts: ['어두운 밤', '한낮 정오', '새벽 수업시간'], ans: 0 },
+        { q: '추운 겨울철 목을 따뜻하게 감싸주는 패션 아이템은?', opts: ['목도리(머플러)', '선글라스', '샌들'], ans: 0 },
+        { q: '사랑하는 사람에게 연말 카드를 보내는 가장 큰 이유는?', opts: ['고마움과 응원 전하기', '숙제 검사하기', '날씨 알려주기'], ans: 0 }
       ];
 
       let roundQuizzes = [];
       let currentThemeIdx = -1;
       let currentOrnIdx = -1;
       let currentLightIdx = -1;
+      let usedQuizIndices = new Set();
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('usedQuizIndices') || '[]');
+        if (Array.isArray(saved)) saved.forEach(n => usedQuizIndices.add(n));
+      } catch {}
 
       function shuffle(arr) {
         const a = [...arr];
@@ -768,9 +821,18 @@
 
         document.querySelectorAll('.hotspot').forEach(btn => btn.classList.remove('solved'));
 
-        // 21개 풀에서 중복 없이 7개 퀴즈 추출 & 보기 셔플
-        const picked = shuffle(QUIZ_POOL).slice(0, 7);
-        roundQuizzes = picked.map((item, i) => {
+        // 42개 풀 중 아직 풀지 않은 문제만 우선 추출 (모든 문제를 풀었을 때만 리셋)
+        let availableIndices = QUIZ_POOL.map((_, idx) => idx).filter(idx => !usedQuizIndices.has(idx));
+        if (availableIndices.length < 7) {
+          usedQuizIndices.clear();
+          availableIndices = QUIZ_POOL.map((_, idx) => idx);
+        }
+        const chosenIndices = shuffle(availableIndices).slice(0, 7);
+        chosenIndices.forEach(idx => usedQuizIndices.add(idx));
+        try { sessionStorage.setItem('usedQuizIndices', JSON.stringify([...usedQuizIndices])); } catch {}
+
+        roundQuizzes = chosenIndices.map((poolIdx, i) => {
+          const item = QUIZ_POOL[poolIdx];
           const correctText = item.opts[item.ans];
           const shuffledOpts = shuffle(item.opts);
           return {
