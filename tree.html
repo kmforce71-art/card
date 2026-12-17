@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🎄 2026 크리스마스 트리 꾸미기 &amp; 2027 새해 카드</title>
+  <meta name="description" content="숨겨진 오너먼트 5개를 찾아 크리스마스 트리를 완성하고 2027 새해 비밀 편지를 열어보세요!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kmforce71-art.github.io/card/tree.html" />
+  <meta property="og:title" content="🎄 숨은 장식을 찾아 트리를 완성해 주세요!" />
+  <meta property="og:description" content="5가지 보물을 찾아 트리를 밝히면 특별한 연말 편지와 2027 새해 운세가 열립니다." />
+  <meta property="og:image" content="https://kmforce71-art.github.io/card/og-image.jpg" />
+  <meta property="og:image:width" content="895" />
+  <meta property="og:image:height" content="1024" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://kmforce71-art.github.io/card/og-image.jpg" />
+  <meta name="theme-color" content="#070b16" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070b16;
+      --bg-navy: #0f172a;
+      --gold-light: #fff3b0;
+      --gold: #f5c842;
+      --gold-deep: #d49b1a;
+      --emerald: #2ec4b6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-gold: rgba(245, 200, 66, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #1b2848 0%, var(--bg-navy) 45%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    #bgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 25; }
+
+    .app-shell {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 460px; height: 100dvh;
+      margin: 0 auto;
+      display: flex; flex-direction: column;
+      padding: env(safe-area-inset-top, 10px) 16px env(safe-area-inset-bottom, 14px);
+    }
+
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 0; flex-shrink: 0;
+    }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(245, 200, 66, 0.12);
+      border: 1px solid var(--border-gold);
+      font-size: 12px; font-weight: 700; color: var(--gold-light);
+      text-decoration: none;
+    }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border-gold);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--gold-light); font-size: 15px;
+      display: grid; place-items: center; cursor: pointer;
+    }
+
+    .screen { display: none; flex: 1; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: flex; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .header-box { text-align: center; padding: 4px 0 8px; }
+    .hero-title {
+      margin: 0; font-family: 'Playfair Display', 'Noto Sans KR', serif;
+      font-size: 22px; color: var(--gold-light);
+    }
+    .hero-sub { margin: 4px 0 0; font-size: 12.5px; color: #cbd5e1; }
+
+    /* 진행 상태 바 */
+    .slot-bar {
+      display: flex; justify-content: center; gap: 8px; margin: 8px 0 10px;
+    }
+    .orn-slot {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1.5px dashed rgba(245, 200, 66, 0.35);
+      display: grid; place-items: center; font-size: 20px;
+      opacity: 0.55; transition: all 0.25s ease;
+    }
+    .orn-slot.found {
+      opacity: 1;
+      border-style: solid;
+      border-color: var(--gold);
+      background: rgba(245, 200, 66, 0.18);
+      box-shadow: 0 0 14px rgba(245, 200, 66, 0.35);
+      transform: scale(1.06);
+    }
+
+    /* 인터랙티브 겨울 방 씬 */
+    .room-scene {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      border-radius: 22px;
+      border: 1.5px solid var(--border-gold);
+      background: linear-gradient(180deg, #0b132b 0%, #162244 65%, #231b18 65%, #181210 100%);
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* 창문 */
+    .window-box {
+      position: absolute; top: 18px; left: 16px;
+      width: 88px; height: 105px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #081024, #1b3160);
+      border: 3px solid #8c6239;
+      overflow: hidden;
+    }
+    .window-cross-v { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: #8c6239; transform: translateX(-50%); }
+    .window-cross-h { position: absolute; top: 50%; left: 0; right: 0; height: 3px; background: #8c6239; transform: translateY(-50%); }
+    .window-moon { position: absolute; top: 10px; right: 12px; font-size: 18px; }
+
+    /* 벽난로 */
+    .fireplace {
+      position: absolute; right: 14px; top: 125px;
+      width: 96px; height: 112px;
+      background: #4a2c20; border: 2px solid #7c4d3a; border-radius: 8px 8px 0 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    }
+    .fireplace-mantel {
+      position: absolute; top: -8px; left: -6px; right: -6px; height: 10px;
+      background: #8c5843; border-radius: 4px;
+    }
+    .fireplace-hole {
+      width: 64px; height: 64px; background: #140b09;
+      border-radius: 32px 32px 0 0;
+      display: grid; place-items: center; font-size: 28px;
+    }
+
+    /* 중앙 크리스마스 트리 */
+    .tree-wrap {
+      position: absolute; left: 50%; bottom: 52px;
+      transform: translateX(-50%);
+      width: 210px; height: 270px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      pointer-events: none;
+    }
+
+    .tree-svg {
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+      transition: filter 0.5s ease;
+    }
+    .tree-wrap.lit .tree-svg {
+      filter: drop-shadow(0 0 26px rgba(245, 200, 66, 0.45));
+    }
+
+    .tree-ornament {
+      position: absolute; font-size: 26px;
+      opacity: 0; transform: scale(0.2);
+      transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tree-ornament.on { opacity: 1; transform: scale(1); }
+
+    .tree-light-dot {
+      position: absolute; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--gold-light);
+      box-shadow: 0 0 10px var(--gold);
+      opacity: 0;
+      animation: twinkle 1.2s infinite alternate;
+    }
+    .tree-wrap.lit .tree-light-dot { opacity: 1; }
+    @keyframes twinkle { from { opacity: 0.35; transform: scale(0.8); } to { opacity: 1; transform: scale(1.2); } }
+
+    /* 숨겨진 탐색 스팟 (클릭 가능) */
+    .hotspot {
+      position: absolute;
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      background: rgba(245, 200, 66, 0.08);
+      border: 1.5px solid rgba(245, 200, 66, 0.32);
+      display: grid; place-items: center;
+      font-size: 24px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      animation: pulseSpot 2.2s infinite;
+      z-index: 5;
+    }
+    .hotspot:active { transform: scale(0.9); }
+    .hotspot.solved {
+      opacity: 0.35;
+      animation: none;
+      border-color: rgba(46, 196, 182, 0.5);
+      pointer-events: none;
+    }
+    @keyframes pulseSpot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 200, 66, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 200, 66, 0); }
+    }
+
+    .scene-footer {
+      padding-top: 10px;
+      display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
+    }
+    .btn-primary {
+      width: 100%; padding: 13px 16px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, #f5c842 0%, #e5a918 100%);
+      color: #1a1200; font-family: inherit; font-size: 14.5px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 6px 20px rgba(245, 200, 66, 0.3);
+    }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .btn-secondary {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border-gold); background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-light); font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .skip-link {
+      background: none; border: none; color: var(--text-muted);
+      font-size: 12px; text-decoration: underline; cursor: pointer; align-self: center; font-family: inherit;
+    }
+
+    /* 퀴즈 모달 & 링크 생성 모달 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 7, 15, 0.82);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 390px; background: #111933;
+      border: 1.5px solid var(--gold); border-radius: 20px; padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65); max-height: 90dvh; overflow-y: auto;
+    }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .quiz-opt {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05); color: #fff;
+      font-family: inherit; font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer;
+    }
+    .quiz-opt:hover { border-color: var(--gold); background: rgba(245, 200, 66, 0.12); }
+
+    /* 최종 편지 화면 */
+    .letter-card {
+      border-radius: 22px; padding: 22px 20px;
+      background: linear-gradient(155deg, rgba(22, 33, 62, 0.94), rgba(11, 17, 34, 0.96));
+      border: 1.5px solid var(--gold); box-shadow: 0 0 35px rgba(245, 200, 66, 0.22);
+      margin-bottom: 12px;
+    }
+    .card-year-tag {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: rgba(245, 200, 66, 0.16); border: 1px solid var(--border-gold);
+      color: var(--gold); font-size: 11px; font-weight: 800; margin-bottom: 10px;
+    }
+    .card-headline { margin: 0 0 12px; font-family: 'Playfair Display', 'Noto Sans KR', serif; font-size: 22px; color: var(--gold-light); }
+    .card-to { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+    .card-message { font-size: 14.5px; line-height: 1.75; color: #e2e8f0; white-space: pre-wrap; margin: 0 0 14px; }
+    .card-from { text-align: right; font-size: 14px; font-weight: 800; color: var(--gold); }
+
+    .fortune-box {
+      border-radius: 18px; padding: 15px; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-gold); text-align: center; margin-bottom: 10px;
+    }
+    .fortune-result {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      background: rgba(245, 200, 66, 0.08); border: 1px dashed var(--border-gold); display: none;
+    }
+    .fortune-result.show { display: block; }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+    .form-input, .form-textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(7, 11, 22, 0.75);
+      color: #fff; font-family: inherit; font-size: 13.5px; user-select: text;
+    }
+    .form-textarea { min-height: 85px; resize: vertical; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: rgba(245, 200, 66, 0.95); color: #111; font-weight: 800; font-size: 13px;
+      padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 30;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <a class="brand-pill" href="./index.html">🎮 1번 아케이드로</a>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnMusic" title="사운드 켜기/끄기">🔇</button>
+        <button class="icon-btn" id="btnOpenMaker" title="나만의 카드 링크 만들기">✉️</button>
+      </div>
+    </header>
+
+    <!-- 1. 트리 꾸미기 & 숨은그림찾기 화면 -->
+    <main id="screenTree" class="screen active">
+      <section class="header-box">
+        <h1 class="hero-title">🎄 트리 보물찾기</h1>
+        <p class="hero-sub">방 안에 숨겨진 <strong>반짝이는 단서 5곳</strong>을 눌러 트리를 완성하세요!</p>
+      </section>
+
+      <div class="slot-bar">
+        <div class="orn-slot" id="slot0">⭐</div>
+        <div class="orn-slot" id="slot1">🔴</div>
+        <div class="orn-slot" id="slot2">🔔</div>
+        <div class="orn-slot" id="slot3">🍬</div>
+        <div class="orn-slot" id="slot4">🧦</div>
+      </div>
+
+      <section class="room-scene" id="roomScene">
+        <!-- 창문 -->
+        <div class="window-box">
+          <div class="window-moon">🌙</div>
+          <div class="window-cross-v"></div>
+          <div class="window-cross-h"></div>
+        </div>
+
+        <!-- 벽난로 -->
+        <div class="fireplace">
+          <div class="fireplace-mantel"></div>
+          <div class="fireplace-hole">🔥</div>
+        </div>
+
+        <!-- 중앙 트리 -->
+        <div class="tree-wrap" id="treeWrap">
+          <svg class="tree-svg" viewBox="0 0 200 260">
+            <rect x="85" y="215" width="30" height="40" rx="4" fill="#6b4423" />
+            <polygon points="100,15 35,100 165,100" fill="#1b5e3a" />
+            <polygon points="100,65 22,160 178,160" fill="#164e30" />
+            <polygon points="100,115 10,220 190,220" fill="#114027" />
+          </svg>
+          <span class="tree-ornament" id="treeOrn0" style="top:-6px; left:50%; margin-left:-14px;">⭐</span>
+          <span class="tree-ornament" id="treeOrn1" style="top:82px; left:68px;">🔴</span>
+          <span class="tree-ornament" id="treeOrn2" style="top:115px; right:54px;">🔔</span>
+          <span class="tree-ornament" id="treeOrn3" style="top:162px; left:46px;">🍬</span>
+          <span class="tree-ornament" id="treeOrn4" style="top:172px; right:44px;">🧦</span>
+
+          <span class="tree-light-dot" style="top:65px; left:90px;"></span>
+          <span class="tree-light-dot" style="top:135px; left:70px; animation-delay:.3s;"></span>
+          <span class="tree-light-dot" style="top:145px; right:72px; animation-delay:.6s;"></span>
+          <span class="tree-light-dot" style="top:198px; left:95px; animation-delay:.9s;"></span>
+        </div>
+
+        <!-- 숨겨진 핫스팟 5곳 -->
+        <button class="hotspot" data-idx="0" style="top:54px; left:30px;" title="창문 밖 확인">✨</button>
+        <button class="hotspot" data-idx="1" style="top:82px; right:32px;" title="벽난로 위 확인">🎁</button>
+        <button class="hotspot" data-idx="2" style="bottom:20px; left:18px;" title="눈사람 확인">⛄</button>
+        <button class="hotspot" data-idx="3" style="bottom:16px; right:20px;" title="선물 상자 확인">🎀</button>
+        <button class="hotspot" data-idx="4" style="top:158px; left:14px;" title="책장 위 확인">🕯️</button>
+      </section>
+
+      <footer class="scene-footer">
+        <button class="btn-primary" id="btnOpenCard" disabled>🔒 장식 5개를 모두 모으면 편지가 열립니다 (0/5)</button>
+        <button class="skip-link" id="btnSkipToCard">게임 없이 바로 편지 보기</button>
+      </footer>
+    </main>
+
+    <!-- 2. 최종 카드 화면 -->
+    <main id="screenCard" class="screen">
+      <article class="letter-card" id="letterCardTap">
+        <div class="card-year-tag">2026 XMAS &amp; 2027 NEW YEAR</div>
+        <h2 class="card-headline">빛나는 트리와 함께<br/>행복한 2027년을 응원해요 ✨</h2>
+        <div class="card-to" id="cardToText">To. 소중한 당신</div>
+        <p class="card-message" id="cardMessageText"></p>
+        <div class="card-from" id="cardFromText">From. 마음을 담아</div>
+      </article>
+
+      <section class="fortune-box">
+        <button class="btn-primary" id="btnDrawFortune">🧧 2027 새해 복주머니 운세 뽑기</button>
+        <div class="fortune-result" id="fortuneResult">
+          <div style="font-weight:800; color:var(--gold-light); margin-bottom:4px;" id="fortuneTitle"></div>
+          <div style="font-size:13px; color:#cbd5e1;" id="fortuneDesc"></div>
+        </div>
+      </section>
+
+      <div class="card-actions">
+        <button class="btn-secondary" id="btnFireworkMore">🎆 폭죽 터뜨리기</button>
+        <button class="btn-secondary" id="btnBackTree">🎄 트리 다시 보기</button>
+      </div>
+      <button class="btn-primary" id="btnCreateOwnCard">✉️ 나도 이 카드 만들어서 카톡 공유하기</button>
+    </main>
+  </div>
+
+  <!-- 퀴즈 모달 -->
+  <div class="modal-backdrop" id="quizModal">
+    <div class="modal-box">
+      <div style="font-size:32px; text-align:center;" id="quizEmoji">⭐</div>
+      <h3 style="margin:6px 0 8px; text-align:center; color:var(--gold-light);" id="quizTitle">숨은 보물 발견!</h3>
+      <p style="margin:0; font-size:14px; text-align:center; color:#e2e8f0; line-height:1.5;" id="quizQuestion"></p>
+      <div class="quiz-options" id="quizOptions"></div>
+    </div>
+  </div>
+
+  <!-- 나만의 카드 링크 생성 모달 -->
+  <div class="modal-backdrop" id="makerModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:16px; color:var(--gold-light);">✉️ 나만의 트리 카드 링크 만들기</h3>
+        <button class="icon-btn" id="btnCloseMaker" style="width:30px; height:30px;">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputTo">받는 사람 이름</label>
+        <input class="form-input" id="inputTo" type="text" placeholder="예: 민수" maxlength="25" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputFrom">보내는 사람 이름</label>
+        <input class="form-input" id="inputFrom" type="text" placeholder="예: 지훈" maxlength="25" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputMsg">전하고 싶은 편지</label>
+        <textarea class="form-textarea" id="inputMsg" maxlength="300"></textarea>
+      </div>
+      <button class="btn-primary" id="btnCopyShareLink">🔗 카톡 공유용 링크 생성 &amp; 복사</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">알림</div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const DEFAULT_MSG =
+        "올 한 해도 정말 수고 많으셨어요!\n당신의 정성으로 완성된 크리스마스 트리처럼,\n다가오는 2027년에도 반짝이는 행복과 웃음이\n가득한 한 해가 되시길 진심으로 응원합니다!";
+
+      const params = new URLSearchParams(window.location.search);
+      const cardData = {
+        to: params.get('to') || '소중한 당신',
+        from: params.get('from') || '마음을 담아',
+        msg: params.get('msg') || DEFAULT_MSG
+      };
+
+      const QUIZZES = [
+        { emoji: '⭐', title: '꼭대기 별 발견!', q: '산타클로스의 썰매를 이끄는 빨간 코 사슴의 이름은?', opts: ['루돌프', '도라에몽', '피카츄'], ans: 0 },
+        { emoji: '🔴', title: '황금빛 방울 발견!', q: '크리스마스 이브는 매년 몇 월 며칠일까요?', opts: ['12월 24일', '12월 31일', '1월 1일'], ans: 0 },
+        { emoji: '🔔', title: '행운의 종 발견!', q: '2026년 다음으로 맞이하는 새해는 몇 년일까요?', opts: ['2025년', '2027년', '2030년'], ans: 1 },
+        { emoji: '🍬', title: '달콤한 지팡이 사탕!', q: '겨울철 추운 날 마시면 몸이 사르르 녹는 대표 음료는?', opts: ['얼음물', '따뜻한 코코아', '탄산수'], ans: 1 },
+        { emoji: '🧦', title: '선물 양말 발견!', q: '크리스마스에 산타가 선물을 넣어두는 곳은?', opts: ['양말 속', '냉장고', '세탁기'], ans: 0 }
+      ];
+
+      const FORTUNES = [
+        { title: "🌟 황금빛 대박운 (행운 아이템: 따뜻한 코코아)", desc: "2027년엔 생각지도 못한 기분 좋은 소식이 연달아 찾아와요!" },
+        { title: "🍀 무지개 인연운 (행운 아이템: 별 오너먼트)", desc: "좋은 사람들과의 만남이 큰 복을 가져다주는 한 해입니다!" },
+        { title: "🚀 초고속 성장운 (행운 아이템: 새 다이어리)", desc: "꾸준히 쌓아온 노력이 드디어 빛을 발하는 2027년!" },
+        { title: "💎 탄탄대로 건강·재물운 (행운 아이템: 빨간 목도리)", desc: "몸도 마음도 지갑도 든든해지는 황금 같은 한 해가 기다리고 있어요!" }
+      ];
+
+      /* 사운드 엔진 */
+      const sound = {
+        ctx: null, enabled: false, timer: null, idx: 0,
+        melody: [
+          [659.25, .25], [659.25, .25], [659.25, .5], [659.25, .25], [659.25, .25], [659.25, .5],
+          [659.25, .25], [783.99, .25], [523.25, .35], [587.33, .15], [659.25, .8]
+        ],
+        ensure() {
+          if (!this.ctx) {
+            const C = window.AudioContext || window.webkitAudioContext;
+            if (C) this.ctx = new C();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        },
+        toggle() {
+          this.ensure();
+          this.enabled = !this.enabled;
+          if (this.enabled) this.startBgm(); else clearTimeout(this.timer);
+          return this.enabled;
+        },
+        tone(f, d = 0.15, t = 'triangle', g = 0.08) {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const o = this.ctx.createOscillator(), gn = this.ctx.createGain();
+          o.type = t; o.frequency.setValueAtTime(f, now);
+          gn.gain.setValueAtTime(g, now); gn.gain.exponentialRampToValueAtTime(0.001, now + d);
+          o.connect(gn); gn.connect(this.ctx.destination);
+          o.start(now); o.stop(now + d);
+        },
+        startBgm() {
+          const step = () => {
+            if (!this.enabled) return;
+            const [f, d] = this.melody[this.idx++ % this.melody.length];
+            this.tone(f, d * 0.9, 'triangle', 0.04);
+            this.timer = setTimeout(step, d * 520);
+          };
+          step();
+        },
+        good() { this.tone(880, 0.09, 'sine', 0.1); setTimeout(() => this.tone(1174, 0.14, 'sine', 0.09), 60); },
+        clear() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'triangle', 0.1), i * 90)); }
+      };
+
+      /* 큰 눈송이 + 최상단 대형 폭죽 */
+      const bgCanvas = document.getElementById('bgCanvas'), bgCtx = bgCanvas.getContext('2d');
+      const fxCanvas = document.getElementById('fxCanvas'), fxCtx = fxCanvas.getContext('2d');
+      let bgW = 0, bgH = 0;
+      const snow = [], fw = [], sw = [];
+      function resize() { bgW = bgCanvas.width = fxCanvas.width = window.innerWidth; bgH = bgCanvas.height = fxCanvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize); resize();
+      for (let i = 0; i < 60; i++) snow.push({ x: Math.random() * bgW, y: Math.random() * bgH, r: Math.random() * 4.4 + 1.6, vy: Math.random() * 0.9 + 0.4, vx: (Math.random() - 0.5) * 0.5, a: Math.random() * 0.6 + 0.25 });
+
+      function spawnFw(x, y, scale = 1.15) {
+        sound.tone(320 + Math.random() * 400, 0.22, 'sine', 0.08);
+        const pal = [['#fff8d6', '#f5c842', '#ff9f1c'], ['#ff6b6b', '#ffd166', '#fff'], ['#4ecdc4', '#a78bfa', '#f5c842']][Math.floor(Math.random() * 3)];
+        sw.push({ x, y, r: 4, maxR: 90 * scale, life: 1, c: pal[0] });
+        for (let i = 0; i < 75; i++) {
+          const ang = (Math.PI * 2 * i) / 75 + (Math.random() - 0.5) * 0.15;
+          const sp = (Math.random() * 7.2 + 3.2) * scale;
+          fw.push({ x, y, px: x, py: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, dec: Math.random() * 0.013 + 0.011, c: pal[Math.floor(Math.random() * 3)], s: (Math.random() * 3 + 2.2) * scale });
+        }
+      }
+      function fwShow(n = 5) { for (let i = 0; i < n; i++) setTimeout(() => spawnFw(bgW * (0.15 + Math.random() * 0.7), bgH * (0.15 + Math.random() * 0.45)), i * 190); }
+
+      function loop() {
+        bgCtx.clearRect(0, 0, bgW, bgH); fxCtx.clearRect(0, 0, bgW, bgH);
+        for (const s of snow) {
+          s.x += s.vx; s.y += s.vy;
+          if (s.y > bgH) { s.y = -6; s.x = Math.random() * bgW; }
+          bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fillStyle = `rgba(255,255,255,${s.a})`; bgCtx.fill();
+        }
+        for (let i = sw.length - 1; i >= 0; i--) {
+          const o = sw[i]; o.r += (o.maxR - o.r) * 0.18; o.life -= 0.055;
+          if (o.life <= 0) { sw.splice(i, 1); continue; }
+          fxCtx.save(); fxCtx.globalAlpha = o.life * 0.65; fxCtx.strokeStyle = o.c; fxCtx.lineWidth = 2.5;
+          fxCtx.beginPath(); fxCtx.arc(o.x, o.y, o.r, 0, Math.PI * 2); fxCtx.stroke(); fxCtx.restore();
+        }
+        fxCtx.save(); fxCtx.globalCompositeOperation = 'lighter';
+        for (let i = fw.length - 1; i >= 0; i--) {
+          const p = fw[i]; p.px = p.x; p.py = p.y; p.x += p.vx; p.y += p.vy; p.vx *= 0.965; p.vy *= 0.965; p.vy += 0.095; p.life -= p.dec;
+          if (p.life <= 0) { fw.splice(i, 1); continue; }
+          fxCtx.globalAlpha = p.life; fxCtx.strokeStyle = p.c; fxCtx.lineWidth = p.s; fxCtx.lineCap = 'round';
+          fxCtx.beginPath(); fxCtx.moveTo(p.px, p.py); fxCtx.lineTo(p.x, p.y); fxCtx.stroke();
+        }
+        fxCtx.restore(); requestAnimationFrame(loop);
+      }
+      loop();
+
+      /* 트리 보물찾기 상태 */
+      const found = new Set();
+      const quizModal = document.getElementById('quizModal');
+
+      document.querySelectorAll('.hotspot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sound.ensure();
+          const idx = Number(btn.dataset.idx);
+          if (found.has(idx)) return;
+          openQuiz(idx, btn);
+        });
+      });
+
+      function openQuiz(idx, spotBtn) {
+        const qz = QUIZZES[idx];
+        document.getElementById('quizEmoji').textContent = qz.emoji;
+        document.getElementById('quizTitle').textContent = qz.title;
+        document.getElementById('quizQuestion').textContent = qz.q;
+        const optWrap = document.getElementById('quizOptions');
+        optWrap.innerHTML = '';
+        qz.opts.forEach((label, i) => {
+          const b = document.createElement('button');
+          b.className = 'quiz-opt';
+          b.textContent = label;
+          b.onclick = () => {
+            if (i === qz.ans) {
+              sound.good();
+              found.add(idx);
+              spotBtn.classList.add('solved');
+              document.getElementById(`slot${idx}`).classList.add('found');
+              document.getElementById(`treeOrn${idx}`).classList.add('on');
+              quizModal.classList.remove('open');
+              updateTreeProgress();
+            } else {
+              showToast('힌트: 조금만 더 생각해보세요! 😊');
+            }
+          };
+          optWrap.appendChild(b);
+        });
+        quizModal.classList.add('open');
+      }
+
+      function updateTreeProgress() {
+        const c = found.size;
+        const btn = document.getElementById('btnOpenCard');
+        if (c === 5) {
+          document.getElementById('treeWrap').classList.add('lit');
+          sound.clear();
+          fwShow(5);
+          btn.disabled = false;
+          btn.textContent = '🎉 트리 완성! 비밀 편지 열어보기';
+        } else {
+          btn.textContent = `🔒 장식 5개를 모두 모으면 편지가 열립니다 (${c}/5)`;
+        }
+      }
+
+      /* 화면 전환 & 카드 텍스트 */
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'screenCard') fwShow(5);
+      }
+
+      function renderCard() {
+        document.getElementById('cardToText').textContent = `To. ${cardData.to}`;
+        document.getElementById('cardMessageText').textContent = cardData.msg;
+        document.getElementById('cardFromText').textContent = `From. ${cardData.from}`;
+      }
+      renderCard();
+
+      document.getElementById('btnOpenCard').addEventListener('click', () => showScreen('screenCard'));
+      document.getElementById('btnSkipToCard').addEventListener('click', () => showScreen('screenCard'));
+      document.getElementById('btnBackTree').addEventListener('click', () => showScreen('screenTree'));
+      document.getElementById('btnFireworkMore').addEventListener('click', () => fwShow(5));
+      document.getElementById('letterCardTap').addEventListener('click', e => spawnFw(e.clientX, e.clientY, 1.25));
+
+      document.getElementById('btnMusic').addEventListener('click', e => {
+        const on = sound.toggle();
+        e.target.textContent = on ? '🔊' : '🔇';
+        showToast(on ? '🎶 캐롤 사운드 ON' : '🔇 사운드 OFF');
+      });
+
+      document.getElementById('btnDrawFortune').addEventListener('click', () => {
+        sound.clear();
+        const f = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+        document.getElementById('fortuneTitle').textContent = f.title;
+        document.getElementById('fortuneDesc').textContent = f.desc;
+        document.getElementById('fortuneResult').classList.add('show');
+        fwShow(3);
+      });
+
+      /* 링크 생성 모달 */
+      const makerModal = document.getElementById('makerModal');
+      function openMaker() {
+        document.getElementById('inputTo').value = cardData.to === '소중한 당신' ? '' : cardData.to;
+        document.getElementById('inputFrom').value = cardData.from === '마음을 담아' ? '' : cardData.from;
+        document.getElementById('inputMsg').value = cardData.msg;
+        makerModal.classList.add('open');
+      }
+      document.getElementById('btnOpenMaker').addEventListener('click', openMaker);
+      document.getElementById('btnCreateOwnCard').addEventListener('click', openMaker);
+      document.getElementById('btnCloseMaker').addEventListener('click', () => makerModal.classList.remove('open'));
+      document.getElementById('btnCopyShareLink').addEventListener('click', async () => {
+        const p = new URLSearchParams();
+        const t = document.getElementById('inputTo').value.trim();
+        const f = document.getElementById('inputFrom').value.trim();
+        const m = document.getElementById('inputMsg').value.trim();
+        if (t) p.set('to', t);
+        if (f) p.set('from', f);
+        if (m && m !== DEFAULT_MSG) p.set('msg', m);
+        const url = window.location.origin + window.location.pathname + (p.toString() ? `?${p}` : '');
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('🔗 공유 링크가 복사되었습니다!');
+        } catch {
+          showToast('링크 복사 권한을 확인해주세요.');
+        }
+      });
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+    })();
+  </script>
+</body>
+</html>
