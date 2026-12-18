@@ -726,7 +726,7 @@
   <div class="app-shell">
     <!-- 상단 바 -->
     <header class="top-bar">
-      <div></div>
+      <div class="brand-pill" id="creatorBadge">만든이 개토맘</div>
       <div class="top-actions">
         <button class="icon-btn" id="btnMusic" title="사운드 켜기/끄기" aria-label="사운드 토글">🔇</button>
         <button class="icon-btn" id="btnOpenMaker" title="나만의 카드 링크 만들기" aria-label="카드 만들기">✉️</button>
@@ -1196,6 +1196,7 @@
       function showScreen(name) {
         Object.values(screens).forEach(el => el.classList.remove('active'));
         screens[name].classList.add('active');
+        document.getElementById('creatorBadge').style.visibility = name === 'lobby' ? 'visible' : 'hidden';
         if (name === 'card') {
           launchFireworkShow(5);
         }
